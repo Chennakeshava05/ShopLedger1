@@ -261,8 +261,14 @@ function loadOrders() {
     '&from=' + encodeURIComponent(from) +
     '&to=' + encodeURIComponent(to);
 
-  get('/api/orders' + qs, function (data) {
-    if (!data) return;
+  get('/api/orders' + qs, function (data, status) {
+    if (status >= 400 || !Array.isArray(data)) {
+      var msgEl = document.getElementById('orders-action-msg');
+      msgEl.className = 'err';
+      msgEl.textContent = data && data.error ? data.error : 'Could not load orders. Check the filters and try again.';
+      document.querySelector('#orders tbody').innerHTML = '<tr><td colspan="12" class="c" style="padding:24px;color:#64748b">Orders could not be loaded.</td></tr>';
+      return;
+    }
     var html = '';
     for (var i = 0; i < data.length; i++) {
       var o = data[i];
@@ -331,7 +337,7 @@ function renderKhataTable(customers, settlements) {
       '<td class="r">' + fmtMoney(c.creditLimit) + '</td>' +
       '<td class="r">' + fmtMoney(c.openingBalance) + '</td>' +
       '<td class="r">' + fmtMoney(c.totalBilled) + '</td>' +
-      '<td class="r">' + String(c.totalSettled) + '</td>' +
+      '<td class="r">' + fmtMoney(c.totalSettled) + '</td>' +
       '<td class="r"><strong style="color:' + balColor + '">' + fmtMoney(c.balance) + '</strong></td>' +
       '<td class="r"><button type="button" class="btn btn-ghost btn-sm" onclick="prefillSettlement(' + c.id + ')">Settle</button></td>' +
       '</tr>';
@@ -548,7 +554,7 @@ document.getElementById('btn-reset-orders').onclick = function () {
 
 document.getElementById('btn-record-settlement').onclick = function () {
   var custId = document.getElementById('settle-customer').value;
-  var amount = document.getElementById('settle-amount').value; // string from input
+  var amount = Number(document.getElementById('settle-amount').value);
   var mode = document.getElementById('settle-mode').value;
   var note = document.getElementById('settle-note').value;
   var khataMsg = document.getElementById('khata-msg');

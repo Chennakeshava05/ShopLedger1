@@ -5,10 +5,15 @@ var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
 var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
+var dates = require('../lib/dates');
 
 var router = express.Router();
 
 router.get('/orders', function (req, res) {
+  if ((req.query.from && !dates.normalizeDateKey(req.query.from)) ||
+      (req.query.to && !dates.normalizeDateKey(req.query.to))) {
+    return res.status(400).json({ error: 'Invalid date filter' });
+  }
   var db = store.read();
   var filters = {
     status: req.query.status || 'all',
