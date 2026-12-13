@@ -5,10 +5,15 @@ var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
 var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
+var dates = require('../lib/dates');
 
 var router = express.Router();
 
 router.get('/orders', function (req, res) {
+  if ((req.query.from && !dates.normalizeDateKey(req.query.from)) ||
+      (req.query.to && !dates.normalizeDateKey(req.query.to))) {
+    return res.status(400).json({ error: 'Invalid date filter' });
+  }
   var db = store.read();
   var filters = {
     status: req.query.status || 'all',
@@ -34,14 +39,18 @@ router.post('/orders', function (req, res) {
   if (!body.items || !body.items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
   }
+  if (!Array.isArray(body.items)) return res.status(400).json({ error: 'Items must be an array' });
 
   for (var i = 0; i < body.items.length; i++) {
     var p = inventory.find(db.products, body.items[i].id);
     if (!p) {
       return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
     }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
+    var rawQty = body.items[i].qty;
+    var q = Number(rawQty);
+    if (typeof rawQty !== 'number' || !isFinite(q) || q < 1 || Math.floor(q) !== q) {
+      return res.status(400).json({ error: 'Quantity must be a positive whole number' });
+    }
 
     // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
     items.push({
