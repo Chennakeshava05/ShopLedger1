@@ -31,17 +31,24 @@ router.post('/orders', function (req, res) {
   var body = req.body || {};
   var items = [];
 
-  if (!body.items || !body.items.length) {
+  if (!Array.isArray(body.items) || !body.items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
   }
 
   for (var i = 0; i < body.items.length; i++) {
-    var p = inventory.find(db.products, body.items[i].id);
-    if (!p) {
-      return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
+    var item = body.items[i] || {};
+    var qty = item.qty;
+    if (typeof qty === 'string' && /^\d+$/.test(qty.trim())) {
+      qty = Number(qty);
     }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
+    if (!Number.isSafeInteger(qty) || qty < 1) {
+      return res.status(400).json({ error: 'Quantity for item ' + (i + 1) + ' must be a positive integer' });
+    }
+
+    var p = inventory.find(db.products, item.id);
+    if (!p) {
+      return res.status(400).json({ error: 'Unknown product ID ' + item.id });
+    }
 
     // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
     items.push({
@@ -50,7 +57,7 @@ router.post('/orders', function (req, res) {
       name: p.name,
       hsn: p.hsn,
       price: p.price,
-      qty: q
+      qty: qty
     });
   }
 
