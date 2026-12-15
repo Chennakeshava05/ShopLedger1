@@ -1,3 +1,4 @@
+var config = require('../config');
 var express = require('express');
 var store = require('../lib/store');
 var inventory = require('../lib/inventory');
@@ -24,7 +25,7 @@ router.get('/products', function (req, res) {
       stock: p.stock,
       reserved: p.reserved || 0,
       sellable: inventory.getSellableStock(p),
-      reorderLevel: p.reorderLevel || 10
+      reorderLevel: p.reorderLevel != null ? p.reorderLevel : config.inventory.defaultReorderLevel
     };
   });
 
