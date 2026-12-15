@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1040" viewBox="0 0 1240 1040" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger verified architecture and invoice GST data flow</title>
+  <desc id="desc">Browser user interface flows through Express routes to business logic and JSON storage. Highlights order pricing and the separate invoice calculation and GST reconciliation paths.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#172033}.title{font-size:25px;font-weight:700}.subtitle{font-size:13px;fill:#475569}.head{font-size:14px;font-weight:700}.body{font-size:12px}.small{font-size:11px;fill:#334155}.muted{fill:#64748b}.box{fill:#fff;stroke:#94a3b8;stroke-width:1.4;rx:9}.ui{fill:#eff6ff;stroke:#60a5fa}.route{fill:#f8fafc;stroke:#64748b}.ticket{fill:#fff7ed;stroke:#f97316;stroke-width:2}.logic{fill:#f0fdf4;stroke:#4ade80}.storage{fill:#f8fafc;stroke:#64748b}.warning{fill:#fff1f2;stroke:#fb7185;stroke-width:1.5}.line{fill:none;stroke:#475569;stroke-width:1.6;marker-end:url(#arrow)}.ticketline{fill:none;stroke:#ea580c;stroke-width:2;marker-end:url(#arrow)}.dash{stroke-dasharray:6 5}
+    </style>
+  </defs>
+  <rect width="1240" height="1040" fill="#f8fafc"/>
+  <text x="40" y="42" class="title">ShopLedger · verified architecture and invoice/GST flow</text>
+  <text x="40" y="67" class="subtitle">Express 4 app · browser POS · synchronous JSON file storage · ticket modules highlighted in orange</text>
+
+  <text x="40" y="108" class="head">1 · Order placement and persisted ledger totals</text>
+  <rect x="40" y="125" width="200" height="110" class="box ui"/><text x="56" y="151" class="head">Browser UI</text><text x="56" y="174" class="body">public/index.html + app.js</text><text x="56" y="194" class="small">Cart, customer, coupon, payment</text><text x="56" y="212" class="small">Preview: POST /api/pricing/preview</text>
+  <rect x="290" y="125" width="220" height="110" class="box route"/><text x="306" y="151" class="head">Express route</text><text x="306" y="174" class="body">POST /api/orders</text><text x="306" y="194" class="small">routes/orders.js</text><text x="306" y="212" class="small">Resolves products into order lines</text>
+  <rect x="565" y="125" width="230" height="110" class="box logic"/><text x="581" y="151" class="head">Order business logic</text><text x="581" y="174" class="body">inventory · coupons · pricing</text><text x="581" y="194" class="small">pricing.js → tax.js HSN slab lookup</text><text x="581" y="212" class="small">Discount apportioned; GST on discounted lines</text>
+  <rect x="850" y="125" width="185" height="110" class="box logic"/><text x="866" y="151" class="head">Order / ledger</text><text x="866" y="174" class="body">orders.js · ledger.js</text><text x="866" y="194" class="small">Allocate ID, store totals</text><text x="866" y="212" class="small">Khata debit when applicable</text>
+  <rect x="1080" y="125" width="125" height="110" class="box storage"/><text x="1096" y="151" class="head">JSON</text><text x="1096" y="174" class="body">data/db.json</text><text x="1096" y="194" class="small">products, orders,</text><text x="1096" y="212" class="small">customers, audit</text>
+  <path d="M240 180H285" class="line"/><path d="M510 180H560" class="line"/><path d="M795 180H845" class="line"/><path d="M1035 180H1075" class="line"/>
+  <text x="46" y="263" class="small muted">POST validates stock/coupon, computes totals, reserves stock, optionally charges Khata, appends audit entry, then writes JSON.</text>
+
+  <text x="40" y="309" class="head">2 · Invoice rendering and GST reconciliation (ticket focus)</text>
+  <rect x="40" y="330" width="205" height="100" class="box ui"/><text x="56" y="357" class="head">Browser actions</text><text x="56" y="380" class="body">Order history → Invoice link</text><text x="56" y="400" class="small">Dashboard / audit reconciliation</text>
+  <rect x="300" y="330" width="220" height="100" class="box route"/><text x="316" y="357" class="head">Invoice route</text><text x="316" y="380" class="body">GET /orders/:id/invoice</text><text x="316" y="400" class="small">server.js reads order by ID</text>
+  <rect x="575" y="320" width="265" height="125" class="box ticket"/><text x="591" y="347" class="head">lib/invoice.js · ticket module</text><text x="591" y="371" class="body">computeInvoiceFigures(order)</text><text x="591" y="391" class="small">Recomputes subtotal, GST, coupon, total</text><text x="591" y="411" class="small">render() produces printable HTML</text><text x="591" y="430" class="small">Displays variance against stored order total</text>
+  <rect x="900" y="330" width="280" height="100" class="box warning"/><text x="916" y="357" class="head">Independent recomputation</text><text x="916" y="380" class="body">Uses invoice.js arithmetic</text><text x="916" y="400" class="small">Current path does not call pricing.js or tax.js</text>
+  <path d="M245 380H295" class="line"/><path d="M520 380H570" class="ticketline"/><path d="M840 380H895" class="ticketline"/>
+
+  <rect x="300" y="475" width="220" height="112" class="box route"/><text x="316" y="502" class="head">GST audit route</text><text x="316" y="525" class="body">GET /api/reports/gst-reconciliation</text><text x="316" y="547" class="small">routes/reports.js → reports.js</text><text x="316" y="566" class="small">Skips cancelled orders</text>
+  <rect x="575" y="475" width="265" height="112" class="box ticket"/><text x="591" y="502" class="head">lib/reports.js</text><text x="591" y="525" class="body">Compares invoice figures with stored totals</text><text x="591" y="547" class="small">Counts mismatch if total or tax differs ≥ ₹0.01</text><text x="591" y="566" class="small">Dashboard summary uses same reconciliation</text>
+  <rect x="900" y="475" width="280" height="112" class="box storage"/><text x="916" y="502" class="head">Stored order snapshot</text><text x="916" y="525" class="body">data/db.json → order.items + totals</text><text x="916" y="547" class="small">Line snapshots include HSN, price, qty</text><text x="916" y="566" class="small">Existing lines have no gstRate field</text>
+  <path d="M410 430V470" class="line"/><path d="M520 530H570" class="ticketline"/><path d="M900 530H845" class="line"/>
+  <path d="M995 235V470" class="line dash"/><text x="1006" y="455" class="small muted">order read</text>
+
+  <text x="40" y="632" class="head">3 · Other app capabilities and supporting modules</text>
+  <rect x="40" y="650" width="350" height="135" class="box logic"/><text x="58" y="677" class="head">Catalog &amp; inventory</text><text x="58" y="701" class="body">GET /api/products → routes/products.js</text><text x="58" y="723" class="small">HSN GST display via tax.js; stock via inventory.js</text><text x="58" y="745" class="small">Order cancel restores inventory and reverses Khata debit</text><text x="58" y="767" class="small">Note: release() currently searches line productId</text>
+  <rect x="430" y="650" width="350" height="135" class="box logic"/><text x="448" y="677" class="head">Customer credit &amp; settlements</text><text x="448" y="701" class="body">GET /api/customers · POST /:id/settle</text><text x="448" y="723" class="small">routes/customers.js → ledger.js</text><text x="448" y="745" class="small">Balances and settlements persist in db.json</text><text x="448" y="767" class="small">Khata orders debit the customer balance</text>
+  <rect x="820" y="650" width="380" height="135" class="box logic"/><text x="838" y="677" class="head">Reports &amp; administration</text><text x="838" y="701" class="body">GET dashboard, GST reconciliation, pricing preview</text><text x="838" y="723" class="small">routes/reports.js → reports.js / pricing.js</text><text x="838" y="745" class="small">GET /api/admin/export requires configured key</text><text x="838" y="767" class="small">Static app served from public/ by Express</text>
+
+  <rect x="40" y="818" width="1160" height="185" class="box"/><text x="60" y="848" class="head">Verified ticket observations</text>
+  <text x="60" y="875" class="body">• pricing.js uses tax.getRateForItem() → HSN slab, then calculates GST on each line after proportional coupon discount.</text>
+  <text x="60" y="899" class="body">• invoice.js uses gstRate when present; otherwise config.tax.defaultRate (18%). It does not resolve an HSN slab.</text>
+  <text x="60" y="923" class="body">• Invoice coupon math differs: percentage discount is on subtotal + tax, and it does not apply configured minimum/cap rules.</text>
+  <text x="60" y="947" class="body">• Current stored orders snapshot HSN, price, qty, and ledger totals; no gstRate. config.js supplies the HSN slabs and coupon settings.</text>
+  <text x="60" y="977" class="small muted">Arrows show source-level call/data flow. Diagram describes repository code and sample data; no runtime behavior was exercised.</text>
+</svg>
