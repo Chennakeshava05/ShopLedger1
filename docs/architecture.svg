@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger checkout and invoice</title>
+  <desc id="desc">The order route and printable invoice use the same pricing function. The invoice reads saved items through the server.</desc>
+  <style>
+    text {font: 18px sans-serif; fill: #183553}
+    .heading {font: bold 34px sans-serif}
+    .label {font: bold 19px sans-serif}
+    .small {font: 16px sans-serif}
+    .accent {fill: #006451; font-weight: bold}
+    .box {fill: #fff; stroke: #b4c8d9}
+    .flow {fill: none; stroke: #526e88; stroke-width: 2; marker-end: url(#arrow)}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#526e88"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="800" fill="#f3f7fb"/>
+  <text x="50" y="60" class="heading">ShopLedger / From checkout to receipt</text>
+  <text x="50" y="97">Checkout and the printable invoice calculate GST with the same pricing function.</text>
+  <rect x="50" y="130" width="310" height="90" rx="10" class="box"/>
+  <text x="70" y="165" class="label">1 · Browser / public/</text>
+  <text x="70" y="198">POST /api/orders</text>
+  <path class="flow" d="M360 175H439"/>
+  <rect x="440" y="130" width="310" height="90" rx="10" class="box"/>
+  <text x="460" y="165" class="label">2 · server.js</text>
+  <text x="460" y="198">Express routes the request</text>
+  <path class="flow" d="M750 175H829"/>
+  <rect x="830" y="130" width="320" height="90" rx="10" class="box"/>
+  <text x="850" y="165" class="label">3 · routes/orders.js</text>
+  <text x="850" y="198">Read stock and validate cart</text>
+  <path class="flow" d="M990 220V284"/>
+  <rect x="830" y="285" width="320" height="160" rx="10" class="box"/>
+  <text x="850" y="322" class="label">4 · lib/pricing.js</text>
+  <text x="850" y="354">computeTotals</text>
+  <text x="850" y="386">lib/coupons.js · discount</text>
+  <text x="850" y="418">lib/tax.js · GST by item</text>
+  <path class="flow" d="M830 365H751"/>
+  <rect x="440" y="285" width="310" height="160" rx="10" class="box"/>
+  <text x="460" y="322" class="label">5 · Record the sale</text>
+  <text x="460" y="354">lib/ledger.js · optional credit</text>
+  <text x="460" y="386">lib/inventory.js · reserve</text>
+  <text x="460" y="418">lib/orders.js · add order</text>
+  <path class="flow" d="M440 365H361"/>
+  <rect x="50" y="285" width="310" height="160" rx="10" class="box"/>
+  <text x="70" y="322" class="label">6 · lib/store.js</text>
+  <text x="70" y="354">Append audit entry</text>
+  <text x="70" y="386">Write data/db.json</text>
+  <text x="70" y="418">Return saved order to UI</text>
+  <path class="flow" d="M205 445V504"/>
+  <rect x="50" y="505" width="700" height="108" rx="10" fill="#d8f5ea" stroke="#00836b"/>
+  <text x="70" y="545" class="accent">7 · lib/invoice.js — computeInvoiceFigures</text>
+  <text x="70" y="580">GET /orders/:id/invoice reads the saved order and renders each line.</text>
+  <path class="flow" d="M750 550H990V446"/>
+  <text x="778" y="580" class="small">Reuse pricing for the receipt</text>
+  <text x="50" y="667" class="label">Other routes and shared modules</text>
+  <text x="50" y="705">routes/products.js · stock and coupons</text>
+  <text x="50" y="742">routes/customers.js · credit and settlements</text>
+  <text x="540" y="705">routes/reports.js · lib/reports.js · GST reconciliation</text>
+  <text x="540" y="742">lib/dates.js · order dates     /     config.js · tax and coupon rules</text>
+  <text x="50" y="782" class="accent">Green = changed module for issue #1</text>
+</svg>
